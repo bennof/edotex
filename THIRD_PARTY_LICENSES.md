@@ -2047,7 +2047,7 @@ DEALINGS IN THE SOFTWARE.
 #### MIT License
 
 Used by:
-- [edotex 0.2.1](https://crates.io/crates/edotex)
+- [edotex 0.2.2](https://crates.io/crates/edotex)
 
 ```text
 Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper
@@ -5921,8 +5921,8 @@ SOFTWARE.
 #### MIT License
 
 Used by:
-- [edotex 0.2.1](https://crates.io/crates/edotex)
-- [edotex 0.2.1](https://crates.io/crates/edotex)
+- [edotex 0.2.2](https://crates.io/crates/edotex)
+- [edotex 0.2.2](https://crates.io/crates/edotex)
 
 ```text
 MIT License
