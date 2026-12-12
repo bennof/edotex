@@ -1,0 +1,221 @@
+%% Copyright 2026 Benno Falkner
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either
+%% version 1.3 of this license or (at your option) any
+%% later version.
+%% The latest version of this license is in
+%%   http://www.latex-project.org/lppl.txt
+%%
+%% This work has the LPPL maintenance status 'maintained'.
+%% The Current Maintainer of this work is Benno Falkner.
+
+% edoomr.sty — checkbox block with scan marks (one block per document)
+% Field names: edo365-omr-mark-.., edo365-omr-box-<question>-<option>, edo365-omr-qr
+% Marks and boxes are printed; the form fields only carry position and value.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{edoomr}[2026/12/08 Optical mark recognition areas]
+\RequirePackage{hyperref}
+\RequirePackage{xcolor}
+
+% otherwise hyperref puts a space in front of the field
+\newcommand\omr@plainfields{%
+  \def\LayoutTextField##1##2{##2}%
+  \def\LayoutCheckField##1##2{##2}%
+}
+
+% edge length of the scan marks in whole millimetres
+\providecommand\omrmarksize{4}
+\newcommand\omr@marker[2]{% #1 position, #2 drawing
+  \edef\omr@name{edo365-omr-mark-#1}%
+  \makebox[0pt][l]{#2}%
+  \TextField[name=\omr@name,width=\omrmarksize mm,height=\omrmarksize mm,borderwidth=0,
+    bordercolor={},backgroundcolor={},readonly]{}%
+}
+\newcommand\omr@solid{\rule{\omrmarksize mm}{\omrmarksize mm}}
+% the top left mark has a hole, which gives the orientation
+\newcommand\omr@ring{%
+  \dimen@=\dimexpr\omrmarksize mm/3\relax
+  \rlap{\omr@solid}\hspace{\dimen@}\raisebox{\dimen@}{\textcolor{white}{\rule{\dimen@}{\dimen@}}}%
+}
+
+% The fields need hyperref's Form environment, of which a document has only one.
+% Inside an existing one (worksheet, test, exam) it is used, otherwise the block
+% opens its own and closes it after the page has been shipped out.
+\newif\ifomr@inform
+\AddToHook{env/Form/begin}{\omr@informtrue}
+\newcommand\omr@needform{%
+  \ifomr@inform\else
+    \omr@informtrue
+    \Form
+    \AtEndDocument{\clearpage\endForm}%
+  \fi
+}
+
+% \begin{omrarea}{width}{height}  (whole millimetres)
+\newif\ifomr@used
+\newenvironment{omrarea}[2]{%
+  \ifomr@used\PackageError{edoomr}{Only one checkbox block per document}{}\fi
+  \global\omr@usedtrue
+  \omr@needform
+  \def\omr@height{#2}%
+  \omr@plainfields
+  \setlength\unitlength{1mm}%
+  \noindent\begin{picture}(#1,#2)%
+  \put(0,\the\numexpr#2-\omrmarksize\relax){\omr@marker{tl}{\omr@ring}}%
+  \put(\the\numexpr#1-\omrmarksize\relax,\the\numexpr#2-\omrmarksize\relax){\omr@marker{tr}{\omr@solid}}%
+  \put(0,0){\omr@marker{bl}{\omr@solid}}%
+  \put(\the\numexpr#1-\omrmarksize\relax,0){\omr@marker{br}{\omr@solid}}%
+}{%
+  \end{picture}%
+}
+
+% \omrbox{question}{option}  (both without "-")
+\newcommand\omrbox[2]{\omr@box{#1}{#2}{}}
+\newcommand\omr@box[3]{% #3 additional field keys
+  \edef\omr@name{edo365-omr-box-#1-#2}%
+  \makebox[0pt][l]{%
+    \setlength\fboxsep{0pt}\setlength\fboxrule{0.25mm}%
+    \raisebox{0.25mm}{\fbox{\rule{0pt}{4.5mm}\rule{4.5mm}{0pt}}}%
+  }%
+  \CheckBox[name=\omr@name,width=5mm,height=5mm,borderwidth=0,
+    bordercolor={},backgroundcolor={}#3]{}%
+}
+
+% placeholder into which prepare() draws the QR code
+\newcommand\omrqr{%
+  \edef\omr@name{edo365-omr-qr}%
+  \TextField[name=\omr@name,width=24mm,height=24mm,borderwidth=0,
+    bordercolor={},backgroundcolor={},readonly]{}%
+}
+
+% \omrgrid[columns]{questions}{options}: grid at the top left of the area,
+% questions run column by column.
+\newcount\omr@q \newcount\omr@o \newcount\omr@x \newcount\omr@y
+\newcount\omr@c \newcount\omr@r \newcount\omr@rows
+\newcommand\omrgrid[3][1]{%
+  \omr@rows=\numexpr#2+#1-1\relax \divide\omr@rows#1\relax
+  \omr@c=0
+  \@whilenum\omr@c<#1\do{%
+    \omr@o=0
+    \@whilenum\omr@o<#3\do{%
+      \advance\omr@o\@ne
+      \omr@x=\numexpr 12+10*\omr@o+\omr@c*(12+10*#3)\relax
+      \put(\omr@x,\the\numexpr\omr@height-12\relax){\makebox[5mm]{\sffamily\@Alph\omr@o}}%
+    }%
+    \advance\omr@c\@ne
+  }%
+  \omr@q=0
+  \@whilenum\omr@q<#2\do{%
+    \advance\omr@q\@ne
+    \omr@c=\numexpr\omr@q-1\relax \divide\omr@c\omr@rows
+    \omr@r=\numexpr\omr@q-\omr@c*\omr@rows\relax
+    \omr@y=\numexpr\omr@height-12-8*\omr@r\relax
+    \omr@x=\numexpr 10+\omr@c*(12+10*#3)\relax
+    \put(\omr@x,\omr@y){\raisebox{1mm}{\makebox[7mm][r]{\sffamily\the\omr@q.}}}%
+    \omr@o=0
+    \@whilenum\omr@o<#3\do{%
+      \advance\omr@o\@ne
+      \omr@x=\numexpr 12+10*\omr@o+\omr@c*(12+10*#3)\relax
+      \put(\omr@x,\omr@y){\omrbox{\the\omr@q}{\@alph\omr@o}}%
+    }%
+  }%
+}
+% Width of a block in whole millimetres: \omrblockwidth if the document defines
+% it, otherwise the current line width, rounded down.
+\newcount\omr@linemm
+\newcommand\omr@setwidth{%
+  \ifdefined\omrblockwidth
+    \edef\omr@width{\omrblockwidth}%
+  \else
+    \omr@linemm=\linewidth
+    \divide\omr@linemm\dimexpr 1mm\relax
+    \edef\omr@width{\the\omr@linemm}%
+  \fi
+}
+
+% \omrgridblock[columns]{questions}{options}: complete grid block with QR code;
+% the height follows from the number of rows.
+\newcommand\omrgridblock[3][1]{%
+  \par\omr@setwidth
+  \omr@rows=\numexpr#2+#1-1\relax \divide\omr@rows#1\relax
+  \ifnum\numexpr#1*(12+10*#3)+5\relax>\numexpr\omr@width-36\relax
+    \PackageError{edoomr}{Grid is too wide for the block}{Use fewer columns or options}%
+  \fi
+  \edef\omr@blockheight{\the\numexpr 15+8*\omr@rows\relax}%
+  \ifnum\omr@blockheight<40 \def\omr@blockheight{40}\fi
+  % compute beforehand: parentheses would confuse \put
+  \edef\omr@qry{\the\numexpr(\omr@blockheight-24)/2\relax}%
+  \begin{omrarea}{\omr@width}{\omr@blockheight}%
+    \omrgrid[#1]{#2}{#3}%
+    \put(\the\numexpr\omr@width-36\relax,\omr@qry){\omrqr}%
+  \end{omrarea}%
+}
+% Area with scan marks around free content, its actual height decides the size:
+%
+%   \begin{omrblock}
+%     Any text.
+%     \omrquestion{Question? \omroption{yes} \omroption[no]{not at all}}
+%   \end{omrblock}
+%
+% \omrquestion only groups options (numbered 1, 2, ...), it prints nothing itself.
+% \omroption[value]{label} prints a box and the label. The value is stored in the
+% PDF and returned by the evaluation; without it, the LaTeX source of the label.
+\newsavebox\omr@content
+\newcounter{omrquestion}
+\newcounter{omroption}
+\newcount\omr@blockmm
+
+% escape for a PDF string, otherwise backslashes and parentheses get lost
+\ExplSyntaxOn
+\str_new:N \l__omr_value_str
+\cs_new_protected:Npn \omr@setvalue #1
+  {
+    \str_set:Nn \l__omr_value_str {#1}
+    \exp_args:NNxx \str_replace_all:Nnn \l__omr_value_str
+      { \c_backslash_str } { \c_backslash_str \c_backslash_str }
+    \exp_args:NNxx \str_replace_all:Nnn \l__omr_value_str { ( } { \c_backslash_str ( }
+    \exp_args:NNxx \str_replace_all:Nnn \l__omr_value_str { ) } { \c_backslash_str ) }
+  }
+\cs_new:Npn \omr@value { \str_use:N \l__omr_value_str }
+\ExplSyntaxOff
+
+\newcommand\omrquestion[1]{%
+  \stepcounter{omrquestion}\setcounter{omroption}{0}%
+  #1%
+}
+
+% box and label are never separated by a line break
+\NewDocumentCommand\omroption{o m}{%
+  \stepcounter{omroption}%
+  \IfNoValueTF{#1}{\omr@setvalue{#2}}{\omr@setvalue{#1}}%
+  \hskip 0.8em plus 0.3em
+  \mbox{\raisebox{-1.2mm}{\omr@box{\theomrquestion}{\alph{omroption}}{,altname=\omr@value}}%
+    \hskip 1.5mm #2}%
+}
+
+\newenvironment{omrblock}{%
+  \par\omr@needform
+  \omr@setwidth
+  \setcounter{omrquestion}{0}%
+  \begin{lrbox}{\omr@content}%
+  % room for both marks, the gaps next to them and the QR code
+  \begin{minipage}[t]{\dimexpr\omr@width mm-\omrmarksize mm-\omrmarksize mm-33mm\relax}%
+    \omr@plainfields
+    \raggedright
+    % keep boxes of adjacent lines apart
+    \lineskiplimit=1.5mm \lineskip=1.5mm
+}{%
+  \end{minipage}%
+  \end{lrbox}%
+  % height in whole millimetres, at least as high as the QR code
+  \omr@blockmm=\numexpr\dimexpr\ht\omr@content+\dp\omr@content\relax/\dimexpr 1mm\relax+1\relax
+  \ifnum\omr@blockmm<26 \omr@blockmm=26 \fi
+  \par
+  \begin{omrarea}{\omr@width}{\the\omr@blockmm}%
+    \put(\the\numexpr\omrmarksize+3\relax,\the\omr@blockmm){%
+      \raisebox{-\height}[0pt][0pt]{\usebox\omr@content}}%
+    \put(\the\numexpr\omr@width-\omrmarksize-27\relax,\the\numexpr\omr@blockmm-24\relax){\omrqr}%
+  \end{omrarea}%
+}
+\endinput

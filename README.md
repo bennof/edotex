@@ -7,7 +7,7 @@
 `edotex` is the Rust successor to `gotex`: a command-line tool and library for
 compiling LaTeX documents with Tectonic and an embedded TeX tree.
 
-Current version: **0.2.0-beta.3** (beta).
+Current version: **0.2.1**.
 
 The binary includes the classes, packages and fonts from `texmf/`. It extracts
 that tree into a local data directory and uses its subdirectories as additional
@@ -517,6 +517,10 @@ uses `/compile` as a custom route.
 ## License
 
 [MIT License](LICENSE), copyright (c) 2026 Benjamin Benno Falkner.
+
+The TeX files in `texmf/` (`.cls`, `.sty`, `.tex`) are licensed under the
+[LaTeX Project Public License](http://www.latex-project.org/lppl.txt), version
+1.3 or later, as stated in their headers.
 
 Third-party software and fonts shipped with edotex are listed with their
 licenses in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

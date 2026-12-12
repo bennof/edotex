@@ -7,6 +7,7 @@ use std::fmt;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 use tectonic::Error as TectonicError;
 use tectonic::config::PersistentConfig;
 use tectonic::driver::{OutputFormat, ProcessingSessionBuilder};
@@ -205,6 +206,8 @@ pub fn compile<W: Write>(
         .primary_input_buffer(&input)
         .tex_input_name(INPUT_NAME)
         .format_name("latex")
+        // Tectonic defaults to 1970, which would end up in \today and \year.
+        .build_date(SystemTime::now())
         .format_cache_path(&cache_path)
         .unstables(env.get_search_path())
         .keep_logs(true)

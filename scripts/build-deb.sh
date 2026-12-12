@@ -59,6 +59,7 @@ Description: LaTeX compiler with embedded TeX tree, based on Tectonic
 EOF
 
 mkdir -p "$(dirname "$DEB")"
-dpkg-deb --build --root-owner-group "$PKG" "$DEB"
+# xz instead of the zstd default on Ubuntu: older Debian dpkg cannot read zstd.
+dpkg-deb -Zxz --build --root-owner-group "$PKG" "$DEB"
 dpkg-deb --info "$DEB"
 dpkg-deb --contents "$DEB"
