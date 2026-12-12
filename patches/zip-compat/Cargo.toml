@@ -1,0 +1,14 @@
+[package]
+name = "zip"
+# Higher than the 8.x releases so that tectonic's requirement "zip = 8.0" accepts it.
+version = "8.99.0"
+edition = "2024"
+license = "MIT"
+description = "Adapter: lets crates that require zip 8 use zip 9 (security fixes)"
+publish = false
+
+[features]
+deflate = ["zip9/deflate"]
+
+[dependencies]
+zip9 = { package = "zip", version = "9.9", default-features = false }

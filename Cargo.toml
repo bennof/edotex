@@ -42,3 +42,12 @@ hayro = {version = "0.8.0", optional = true }
 tray-icon = { version = "0.26.1", optional = true, default-features = false }
 tao = { version = "0.37.2", optional = true }
 png = { version = "0.18.1", optional = true }
+
+# tectonic 0.17 requires zip 8, which has known security vulnerabilities fixed in zip 9.
+# tectonic_bundles only uses ZipArchive; the adapter redirects it to zip 9, and the
+# copy of tectonic_bundles adapts the one call whose signature changed in zip 9
+# (ZipArchive::file_names, see patches/tectonic_bundles/src/zip.rs).
+# Remove it once tectonic depends on zip >= 9.0.5.
+[patch.crates-io]
+zip = { path = "patches/zip-compat" }
+tectonic_bundles = { path = "patches/tectonic_bundles" }
