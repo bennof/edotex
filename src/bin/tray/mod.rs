@@ -77,6 +77,7 @@ pub fn run(
         }
     });
 
+    let version = MenuItem::new(concat!("edotex ", env!("CARGO_PKG_VERSION")), false, None);
     let status = MenuItem::new(format!("edotex läuft auf {url}"), true, None);
     let open = MenuItem::new("Editor öffnen", true, None);
     let login = CheckMenuItem::new(
@@ -88,6 +89,8 @@ pub fn run(
     let quit = MenuItem::new("edotex beenden", true, None);
     let menu = Menu::new();
     menu.append_items(&[
+        &version,
+        &PredefinedMenuItem::separator(),
         &status,
         &open,
         &PredefinedMenuItem::separator(),
