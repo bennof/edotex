@@ -68,6 +68,8 @@
 \providecounter{exercisepoints}
 \providecounter{subexercisepoints}
 
+\providecounter{solutionblock}
+
 
 %%% ------------------------------------------------------------
 %%% Point display configuration
@@ -236,9 +238,13 @@
 %%% ------------------------------------------------------------
 \providecommand{\printsolutions}{%
   \if@solution@hascontent
-  \markright{\solutionname}
+    \global\advance\c@solutionblock\@ne
+    \markright{\solutionname}
+    \noindent\hypertarget{edo-solution-start-\arabic{solutionblock}}{}%
     \noindent{\Large\textbf{\solutionname}\newline}
     \unvbox\b@solution
+    \par\nointerlineskip
+    \hbox{\hypertarget{edo-solution-end-\arabic{solutionblock}}{}}%
   \fi
   \@clearsolution
 }
